@@ -128,7 +128,11 @@ function pickVoice() {
 speechSynthesis.onvoiceschanged = pickVoice;
 pickVoice();
 
+// Generation counter: any navigation/replay invalidates pending narration timers and loops
+let narrGen = 0;
+
 function speak(text, opts = {}) {
+  const gen = narrGen;
   return new Promise(resolve => {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
@@ -136,29 +140,30 @@ function speak(text, opts = {}) {
     u.lang = 'pt-PT';
     u.rate = opts.rate || 0.95;
     u.pitch = 1.1;
-    u.onend = u.onerror = () => resolve();
+    u.onend = u.onerror = () => resolve(gen === narrGen);
     speechSynthesis.speak(u);
   });
 }
 function speakSeq(parts, onPart) {
-  // speak parts one at a time, calling onPart(i) as each begins
+  // speak parts one at a time, calling onPart(i) as each begins; aborts if superseded
+  const gen = narrGen;
   return new Promise(resolve => {
-    speechSynthesis.cancel();
     let i = 0;
     const step = () => {
-      if (i >= parts.length) return resolve();
+      if (gen !== narrGen) return resolve(false);
+      if (i >= parts.length) return resolve(true);
       const u = new SpeechSynthesisUtterance(parts[i]);
       if (VOICE) u.voice = VOICE;
       u.lang = 'pt-PT'; u.rate = 0.95; u.pitch = 1.1;
       const idx = i;
-      u.onstart = () => onPart && onPart(idx);
+      u.onstart = () => { if (gen === narrGen && onPart) onPart(idx); };
       u.onend = u.onerror = () => { i++; step(); };
       speechSynthesis.speak(u);
     };
     step();
   });
 }
-function stopSpeak() { speechSynthesis.cancel(); }
+function stopSpeak() { narrGen++; speechSynthesis.cancel(); }
 
 // ---------- audio blips ----------
 let AC = null;
@@ -199,7 +204,8 @@ function showPage() {
   $('pageImg').src = `assets/${cur.id}/${p.img}.jpg`;
   show('page');
   stopSpeak();
-  setTimeout(() => speak(p.say), 350);
+  const gen = narrGen;
+  setTimeout(() => { if (gen === narrGen) speak(p.say); }, 350);
 }
 $('nextBtn').onclick = () => {
   blip();
@@ -252,8 +258,11 @@ function showCopingQ() {
 
 function narrateQuestion(ask, parts, onPart, clearLit) {
   stopSpeak();
+  const gen = narrGen;
   setTimeout(async () => {
-    await speak(ask);
+    if (gen !== narrGen) return;
+    const ok = await speak(ask);
+    if (!ok || gen !== narrGen) return;
     if (clearLit) clearLit();
     await speakSeq(parts, onPart);
   }, 300);
@@ -268,11 +277,12 @@ function pickEmotion(el, f) {
     sfxOk();
     speak('Muito bem!');
     awardStar();
-    setTimeout(showCopingQ, 1400);
+    const gen = narrGen;
+    setTimeout(() => { if (gen === narrGen) showCopingQ(); }, 1400);
   } else {
     el.classList.add('shake');
     sfxNo();
-    speak('Hmm... será? Olha outra vez para a cara dele.');
+    speak('Hum... será? Olha outra vez para a cara dele.');
     setTimeout(() => el.classList.remove('shake'), 450);
   }
 }
@@ -286,11 +296,12 @@ function pickCoping(el, o) {
     sfxOk();
     speak('Exato! Muito bem!');
     awardStar();
-    setTimeout(showCelebrate, 1600);
+    const gen = narrGen;
+    setTimeout(() => { if (gen === narrGen) showCelebrate(); }, 1600);
   } else {
     el.classList.add('shake');
     sfxNo();
-    speak('Hmm... o que acontece se ele fizer isso?');
+    speak('Hum... o que acontece se ele fizer isso?');
     setTimeout(() => el.classList.remove('shake'), 450);
   }
 }
@@ -301,6 +312,7 @@ function awardStar() {
 }
 
 $('qReplay').onclick = () => {
+  if (answered) return;
   blip();
   if (qStage === 'emotion') showEmotionQ(); else showCopingQ();
 };
