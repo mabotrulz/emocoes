@@ -184,7 +184,7 @@ function buildMenu() {
     const d = document.createElement('div');
     d.className = 'cover';
     const stars = progress[s.id] || 0;
-    d.innerHTML = `<img src="assets/${s.id}/p1.png" alt=""><div class="num">${i + 1}</div><div class="stars">${'⭐'.repeat(stars)}</div>`;
+    d.innerHTML = `<img src="assets/${s.id}/p1.jpg" alt=""><div class="num">${i + 1}</div><div class="stars">${'⭐'.repeat(stars)}</div>`;
     d.onclick = () => { blip(); openStory(s); };
     el.appendChild(d);
   });
@@ -197,7 +197,7 @@ function openStory(s) {
 }
 function showPage() {
   const p = cur.pages[pageIdx];
-  $('pageImg').src = `assets/${cur.id}/${p.img}.png`;
+  $('pageImg').src = `assets/${cur.id}/${p.img}.jpg`;
   show('page');
   stopSpeak();
   setTimeout(() => speak(p.say), 350);
@@ -224,7 +224,7 @@ function showEmotionQ() {
   opts.forEach(f => {
     const d = document.createElement('div');
     d.className = 'face'; d.dataset.face = f;
-    d.innerHTML = `<img src="assets/faces/${f}.png" alt="">`;
+    d.innerHTML = `<img src="assets/faces/${f}.jpg" alt="">`;
     d.onclick = () => pickEmotion(d, f);
     g.appendChild(d);
   });
@@ -243,7 +243,7 @@ function showCopingQ() {
   cur.coping.options.forEach((o, idx) => {
     const d = document.createElement('div');
     d.className = 'choice'; d.dataset.idx = idx;
-    d.innerHTML = `<img src="assets/${cur.id}/${o.img}.png" alt="">`;
+    d.innerHTML = `<img src="assets/${cur.id}/${o.img}.jpg" alt="">`;
     d.onclick = () => pickCoping(d, o);
     g.appendChild(d);
   });
