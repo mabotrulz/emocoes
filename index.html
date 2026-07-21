@@ -38,6 +38,7 @@ body{background:#2d1b4e;font-family:'Baloo 2',system-ui,sans-serif;overflow:hidd
 .icon-btn{background:rgba(255,255,255,.92);border:none;border-radius:50%;width:60px;height:60px;font-size:28px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35);transition:transform .1s}
 .icon-btn:active{transform:scale(.9)}
 #nextBtn{width:76px;height:76px;font-size:36px;background:#ffe259;box-shadow:0 4px 0 #d18a2d,0 6px 16px rgba(0,0,0,.35)}
+#nextBtn.locked{opacity:.35;animation:none;transform:none;pointer-events:none}
 .pulse{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 
@@ -162,13 +163,31 @@ function speakSeq(parts, onPart) {
       u.lang = 'pt-PT'; u.rate = 0.95; u.pitch = 1.1;
       const idx = i;
       u.onstart = () => { if (gen === narrGen && onPart) onPart(idx); };
-      u.onend = u.onerror = () => { i++; step(); };
+      let done = false;
+      const next = () => { if (done) return; done = true; i++; step(); };
+      u.onend = u.onerror = next;
+      // fallback: dropped utterances on mobile must never stall the sequence (or the UI lock)
+      setTimeout(next, 900 + parts[idx].length * 110);
       speechSynthesis.speak(u);
     };
     step();
   });
 }
 function stopSpeak() { narrGen++; speechSynthesis.cancel(); }
+
+// ---------- voice gate: no skipping or picking until narration ends ----------
+// uiLock is owned by the current narration flow (paired with narrGen):
+// a superseded flow never unlocks — the flow that replaced it owns the lock.
+let uiLock = false;
+function lockUI() {
+  uiLock = true;
+  $('nextBtn').classList.add('locked');
+}
+function unlockUI(gen) {
+  if (gen !== narrGen) return; // superseded — new owner manages the lock
+  uiLock = false;
+  $('nextBtn').classList.remove('locked');
+}
 
 // ---------- audio blips ----------
 let AC = null;
@@ -208,17 +227,31 @@ function showPage() {
   const p = cur.pages[pageIdx];
   $('pageImg').src = `assets/${cur.id}/${p.img}.jpg`;
   show('page');
+  lockUI();
   stopSpeak();
   const gen = narrGen;
-  setTimeout(() => { if (gen === narrGen) speak(p.say); }, 350);
+  setTimeout(async () => {
+    if (gen !== narrGen) return;
+    await speak(p.say);
+    unlockUI(gen);
+  }, 350);
 }
 $('nextBtn').onclick = () => {
+  if (uiLock) return; // listen first, then skip
   blip();
   stopSpeak();
   if (pageIdx < cur.pages.length - 1) { pageIdx++; showPage(); }
   else showEmotionQ();
 };
-$('replayBtn').onclick = () => { blip(); speak(cur.pages[pageIdx].say); };
+$('replayBtn').onclick = async () => {
+  if (uiLock) return;
+  blip();
+  lockUI();
+  stopSpeak();
+  const gen = narrGen;
+  await speak(cur.pages[pageIdx].say);
+  unlockUI(gen);
+};
 $('pageHome').onclick = () => { blip(); stopSpeak(); showMenu(); };
 
 // ---------- questions ----------
@@ -262,6 +295,7 @@ function showCopingQ() {
 }
 
 function narrateQuestion(ask, parts, onPart, clearLit) {
+  lockUI();
   stopSpeak();
   const gen = narrGen;
   setTimeout(async () => {
@@ -269,12 +303,13 @@ function narrateQuestion(ask, parts, onPart, clearLit) {
     const ok = await speak(ask);
     if (!ok || gen !== narrGen) return;
     if (clearLit) clearLit();
-    await speakSeq(parts, onPart);
+    const okSeq = await speakSeq(parts, onPart);
+    if (okSeq) unlockUI(gen);
   }, 300);
 }
 
 function pickEmotion(el, f) {
-  if (answered) return;
+  if (answered || uiLock) return;
   stopSpeak();
   if (f === cur.emotion.correct) {
     answered = true;
@@ -287,13 +322,15 @@ function pickEmotion(el, f) {
   } else {
     el.classList.add('shake');
     sfxNo();
-    speak('Hum... será? Olha outra vez para a cara dele.');
+    lockUI();
+    const gen = narrGen;
+    speak('Hum... será? Olha outra vez para a cara dele.').then(() => unlockUI(gen));
     setTimeout(() => el.classList.remove('shake'), 450);
   }
 }
 
 function pickCoping(el, o) {
-  if (answered) return;
+  if (answered || uiLock) return;
   stopSpeak();
   if (o.good) {
     answered = true;
@@ -308,7 +345,9 @@ function pickCoping(el, o) {
     document.querySelectorAll('.choice.wrong').forEach(c => c.classList.remove('wrong'));
     el.classList.add('wrong');
     sfxNo();
-    speak(o.why || 'Hum... o que acontece se ele fizer isso?');
+    lockUI();
+    const gen = narrGen;
+    speak(o.why || 'Hum... o que acontece se ele fizer isso?').then(() => unlockUI(gen));
     setTimeout(() => el.classList.remove('shake'), 450);
     setTimeout(() => el.classList.remove('wrong'), 3400);
   }
@@ -320,7 +359,7 @@ function awardStar() {
 }
 
 $('qReplay').onclick = () => {
-  if (answered) return;
+  if (answered || uiLock) return;
   blip();
   if (qStage === 'emotion') showEmotionQ(); else showCopingQ();
 };
