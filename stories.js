@@ -19,8 +19,8 @@ const STORIES = [
     emotion:{ ask:'Como se sente o Tonecas?', correct:'triste', options:['triste','zangado','surpreendido','feliz'] },
     coping:{ ask:'O que pode o Tonecas fazer para se sentir melhor?', options:[
       {img:'c1', say:'Respirar fundo e ir brincar com outra coisa', good:true},
-      {img:'c2', say:'Gritar e espernear'},
-      {img:'c3', say:'Ficar triste o resto do dia todo'}
+      {img:'c2', say:'Gritar e espernear', why:'Gritar e espernear não traz o balão de volta, e ainda o deixa mais zangado.'},
+      {img:'c3', say:'Ficar triste o resto do dia todo', why:'Ficar triste o dia todo estraga um dia que podia ser divertido. A tristeza passa, se a ajudarmos.'}
     ]}
   },
   {
@@ -32,8 +32,8 @@ const STORIES = [
     emotion:{ ask:'Como se sente o Tonecas?', correct:'frustrado', options:['frustrado','feliz','grato','assustado'] },
     coping:{ ask:'E agora, o que pode ele fazer?', options:[
       {img:'c1', say:'Fazer uma pausa e tentar outra vez', good:true},
-      {img:'c2', say:'Atirar os blocos todos ao ar'},
-      {img:'c3', say:'Nunca mais brincar com blocos'}
+      {img:'c2', say:'Atirar os blocos todos ao ar', why:'Atirar os blocos só faz mais bagunça e pode magoar alguém. A frustração não passa assim.'},
+      {img:'c3', say:'Nunca mais brincar com blocos', why:'Desistir para sempre é deixar a frustração ganhar. Ele consegue construir outra vez!'}
     ]}
   },
   {
@@ -45,8 +45,8 @@ const STORIES = [
     emotion:{ ask:'Como se sente o Tonecas?', correct:'sozinho', options:['sozinho','feliz','orgulhoso','zangado'] },
     coping:{ ask:'O que pode ele fazer?', options:[
       {img:'c1', say:'Perguntar com um sorriso: posso brincar convosco?', good:true},
-      {img:'c2', say:'Ir embora a chorar'},
-      {img:'c3', say:'Empurrar o Martim'}
+      {img:'c2', say:'Ir embora a chorar', why:'Ir embora a chorar afasta-o dos amigos. Talvez eles nem tenham visto que ele queria brincar.'},
+      {img:'c3', say:'Empurrar o Martim', why:'Empurrar magoa o amigo, e ninguém quer brincar com quem magoa.'}
     ]}
   },
   {
@@ -58,8 +58,8 @@ const STORIES = [
     emotion:{ ask:'Como se sente o Tonecas?', correct:'orgulhoso', options:['orgulhoso','envergonhado','assustado','triste'] },
     coping:{ ask:'O Tonecas ganhou! O que faz um verdadeiro campeão a seguir?', options:[
       {img:'c1', say:'Dar os parabéns aos amigos que também correram', good:true},
-      {img:'c2', say:'Gozar com quem perdeu'},
-      {img:'c3', say:'Gritar a toda a gente: sou o melhor!'}
+      {img:'c2', say:'Gozar com quem perdeu', why:'Gozar com quem perdeu magoa os amigos. Um campeão a sério é gentil.'},
+      {img:'c3', say:'Gritar a toda a gente: sou o melhor!', why:'Gabar-se aos berros faz os outros sentirem-se pequeninos. A alegria fica melhor partilhada.'}
     ]}
   },
   {
@@ -71,8 +71,8 @@ const STORIES = [
     emotion:{ ask:'Como se sente o Tonecas?', correct:'assustado', options:['assustado','feliz','grato','orgulhoso'] },
     coping:{ ask:'O que pode o Tonecas fazer para se sentir seguro?', options:[
       {img:'c1', say:'Abraçar o seu peluche e respirar devagarinho', good:true},
-      {img:'c2', say:'Ficar acordado a noite toda'},
-      {img:'c3', say:'Esconder-se dentro do armário'}
+      {img:'c2', say:'Ficar acordado a noite toda', why:'Ficar acordado a noite toda deixa-o cansado, e não espanta o trovão.'},
+      {img:'c3', say:'Esconder-se dentro do armário', why:'O armário é escuro e apertado, não é seguro nem confortável. O medo passa melhor com um abraço.'}
     ]}
   },
   {
@@ -84,8 +84,8 @@ const STORIES = [
     emotion:{ ask:'Como se sente o Tonecas?', correct:'envergonhado', options:['envergonhado','orgulhoso','feliz','surpreendido'] },
     coping:{ ask:'O que deve o Tonecas fazer?', options:[
       {img:'c1', say:'Contar a verdade à mãe e ajudar a limpar', good:true},
-      {img:'c2', say:'Esconder os cacos debaixo do tapete'},
-      {img:'c3', say:'Dizer que foi o gato'}
+      {img:'c2', say:'Esconder os cacos debaixo do tapete', why:'Esconder os cacos é perigoso, alguém se pode cortar! E os segredos pesam no coração.'},
+      {img:'c3', say:'Dizer que foi o gato', why:'Culpar o gato é mentira, e as mentiras deixam-nos piores. A mãe confia nele.'}
     ]}
   },
   {
@@ -97,8 +97,8 @@ const STORIES = [
     emotion:{ ask:'Como se sente o Tonecas?', correct:'ciumento', options:['ciumento','grato','assustado','surpreendido'] },
     coping:{ ask:'O que pode o Tonecas fazer com este sentimento esquisito?', options:[
       {img:'c1', say:'Dizer à mãe: estou com ciúmes, e falar sobre isso', good:true},
-      {img:'c2', say:'Partir o comboio do irmão'},
-      {img:'c3', say:'Ficar de trombas o dia inteiro'}
+      {img:'c2', say:'Partir o comboio do irmão', why:'Partir o comboio magoa o irmão no dia de anos dele, e os ciúmes não passam.'},
+      {img:'c3', say:'Ficar de trombas o dia inteiro', why:'Ficar de trombas só o deixa mais triste e estraga a festa do irmão.'}
     ]}
   },
   {
@@ -110,8 +110,8 @@ const STORIES = [
     emotion:{ ask:'Como se sente o Tonecas?', correct:'nervoso', options:['nervoso','feliz','zangado','orgulhoso'] },
     coping:{ ask:'O que pode ajudar o Tonecas?', options:[
       {img:'c1', say:'Dar a mão ao treinador e entrar devagarinho', good:true},
-      {img:'c2', say:'Fugir a correr para o balneário'},
-      {img:'c3', say:'Recusar-se a entrar na água'}
+      {img:'c2', say:'Fugir a correr para o balneário', why:'Correr ao pé da piscina é perigoso, pode escorregar! E o medo fica na mesma.'},
+      {img:'c3', say:'Recusar-se a entrar na água', why:'Se nunca entrar, nunca descobre que nadar é divertido. O medo encolhe quando entramos devagarinho.'}
     ]}
   },
   {
@@ -123,8 +123,8 @@ const STORIES = [
     emotion:{ ask:'Como se sente a Leonor?', correct:'triste', options:['triste','feliz','orgulhoso','surpreendido'] },
     coping:{ ask:'O que pode o Tonecas fazer para ajudar?', options:[
       {img:'c1', say:'Ajudá-la a levantar-se e chamar um adulto', good:true},
-      {img:'c2', say:'Rir-se do joelho esfolado'},
-      {img:'c3', say:'Continuar a brincar sozinho'}
+      {img:'c2', say:'Rir-se do joelho esfolado', why:'Rir de quem está magoado magoa ainda mais o coração da amiga.'},
+      {img:'c3', say:'Continuar a brincar sozinho', why:'Ignorar a amiga quando ela precisa de ajuda não é o que os amigos fazem.'}
     ]}
   },
   {
@@ -136,8 +136,8 @@ const STORIES = [
     emotion:{ ask:'Como se sente o Tonecas?', correct:'grato', options:['grato','ciumento','zangado','assustado'] },
     coping:{ ask:'Como pode o Tonecas mostrar que está grato?', options:[
       {img:'c1', say:'Dar um grande abraço e dizer: obrigado, avó!', good:true},
-      {img:'c2', say:'Comer o bolo todo sem partilhar'},
-      {img:'c3', say:'Pedir logo outro bolo'}
+      {img:'c2', say:'Comer o bolo todo sem partilhar', why:'Comer tudo sem partilhar é egoísta. A avó fez o bolo com amor, para todos.'},
+      {img:'c3', say:'Pedir logo outro bolo', why:'Pedir logo outro bolo parece que este não chega, e isso entristece a avó.'}
     ]}
   }
 ];

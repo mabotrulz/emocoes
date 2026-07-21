@@ -51,6 +51,7 @@ body{background:#2d1b4e;font-family:'Baloo 2',system-ui,sans-serif;overflow:hidd
 .choice{position:relative;border-radius:22px;overflow:hidden;border:4px solid #fff;background:#ede9fe;box-shadow:0 5px 14px rgba(0,0,0,.3);cursor:pointer;flex:1;min-height:0;transition:transform .15s,border-color .15s,box-shadow .15s}
 .choice img{width:100%;height:100%;object-fit:cover;display:block}
 .lit{border-color:#ffe259!important;box-shadow:0 0 0 6px rgba(255,226,89,.55),0 5px 18px rgba(0,0,0,.35)!important;transform:scale(1.03)!important}
+.wrong{border-color:#ff4757!important;box-shadow:0 0 0 6px rgba(255,71,87,.5),0 5px 18px rgba(0,0,0,.35)!important}
 .shake{animation:shake .4s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .qhud{display:flex;justify-content:space-between;align-items:center;padding:0 16px 16px}
@@ -140,7 +141,11 @@ function speak(text, opts = {}) {
     u.lang = 'pt-PT';
     u.rate = opts.rate || 0.95;
     u.pitch = 1.1;
-    u.onend = u.onerror = () => resolve(gen === narrGen);
+    let done = false;
+    const finish = () => { if (done) return; done = true; resolve(gen === narrGen); };
+    u.onend = u.onerror = finish;
+    // fallback: some mobile browsers drop utterances after cancel() and never fire onend/onerror
+    setTimeout(finish, 900 + text.length * 110);
     speechSynthesis.speak(u);
   });
 }
@@ -300,9 +305,12 @@ function pickCoping(el, o) {
     setTimeout(() => { if (gen === narrGen) showCelebrate(); }, 1600);
   } else {
     el.classList.add('shake');
+    document.querySelectorAll('.choice.wrong').forEach(c => c.classList.remove('wrong'));
+    el.classList.add('wrong');
     sfxNo();
-    speak('Hum... o que acontece se ele fizer isso?');
+    speak(o.why || 'Hum... o que acontece se ele fizer isso?');
     setTimeout(() => el.classList.remove('shake'), 450);
+    setTimeout(() => el.classList.remove('wrong'), 3400);
   }
 }
 
