@@ -42,13 +42,12 @@ body{background:#2d1b4e;font-family:'Baloo 2',system-ui,sans-serif;overflow:hidd
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 
 /* ---------- question pages ---------- */
-.qhead{padding:18px 16px 8px;text-align:center}
-.qhead .ask{color:#fff;font-weight:800;font-size:clamp(20px,5.5vw,26px);text-shadow:0 2px 0 rgba(0,0,0,.25);min-height:2.2em;display:flex;align-items:center;justify-content:center}
-.qbody{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px 16px 20px;gap:14px}
+.qhead{display:none}
+.qbody{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:64px 16px 10px;gap:14px}
 .faces{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:400px;margin:0 auto;width:100%}
 .face{position:relative;border-radius:24px;overflow:hidden;border:4px solid #fff;background:#ede9fe;box-shadow:0 5px 14px rgba(0,0,0,.3);cursor:pointer;aspect-ratio:1;transition:transform .15s,border-color .15s,box-shadow .15s}
 .face img{width:100%;height:100%;object-fit:cover;display:block}
-.choices{display:flex;flex-direction:column;gap:12px;max-width:400px;margin:0 auto;width:100%}
+.choices{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;max-width:400px;margin:0 auto;width:100%}
 .choice{position:relative;border-radius:22px;overflow:hidden;border:4px solid #fff;background:#ede9fe;box-shadow:0 5px 14px rgba(0,0,0,.3);cursor:pointer;flex:1;min-height:0;transition:transform .15s,border-color .15s,box-shadow .15s}
 .choice img{width:100%;height:100%;object-fit:cover;display:block}
 .lit{border-color:#ffe259!important;box-shadow:0 0 0 6px rgba(255,226,89,.55),0 5px 18px rgba(0,0,0,.35)!important;transform:scale(1.03)!important}
@@ -216,7 +215,6 @@ let answered = false;
 
 function showEmotionQ() {
   qStage = 'emotion'; answered = false;
-  $('askText').textContent = cur.emotion.ask;
   const b = $('qBody');
   b.innerHTML = '<div class="faces" id="faces"></div>';
   const g = $('faces');
@@ -236,7 +234,6 @@ function showEmotionQ() {
 
 function showCopingQ() {
   qStage = 'coping'; answered = false;
-  $('askText').textContent = cur.coping.ask;
   const b = $('qBody');
   b.innerHTML = '<div class="choices" id="choices"></div>';
   const g = $('choices');
